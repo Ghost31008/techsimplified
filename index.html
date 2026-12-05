@@ -75,6 +75,21 @@
       body{background:linear-gradient(120deg,#850d63 0%,#6323bb 20%,#071b49 40%,#241044 59%,#5e1a49 76%,#651c2a 89%,#850d63 100%);background-size:600% 600%}
       .primary-button,.purchase-button{background:linear-gradient(120deg,#bd197e,#7542bf,#3d489e,#8e2857)!important;background-size:240% 240%}
     </style>
+    <style>
+      .product-detail-modal{max-width:780px!important;max-height:min(86vh,760px);overflow:auto}
+      .product-detail-lede{margin:0 0 18px!important;color:var(--muted)!important}
+      .detail-spec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 24px}
+      .detail-spec-grid>div{border:1px solid rgba(225,181,255,.22);border-radius:6px;padding:11px;background:rgba(37,17,67,.6)}
+      .detail-spec-grid span{display:block;color:#c9b9d7;font:9px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+      .detail-spec-grid strong{display:block;color:#f8efff;font-size:11px;line-height:1.35}
+      .pros-cons-chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}
+      .pros-cons-chart>section{border:1px solid rgba(225,181,255,.22);border-radius:7px;padding:14px;background:rgba(12,7,31,.46)}
+      .pros-cons-chart h3{display:flex;align-items:center;gap:7px;margin:0 0 14px;font-size:13px;color:#f8efff}
+      .chart-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.chart-dot.pro{background:#ff55c9;box-shadow:0 0 9px rgba(255,85,201,.7)}.chart-dot.con{background:#7d65ff;box-shadow:0 0 9px rgba(125,101,255,.55)}
+      .chart-row{margin:0 0 12px}.chart-row:last-child{margin-bottom:0}.chart-row>div{display:flex;justify-content:space-between;gap:8px;color:#d9cbe5;font-size:10px;line-height:1.35}.chart-row b{color:#ff9cdd;font:9px 'DM Mono',monospace;white-space:nowrap}.chart-row i{display:block;height:6px;border-radius:10px;background:rgba(225,181,255,.16);margin-top:6px;overflow:hidden}.chart-row em{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#a45bff,#ff55c9)}.pros-cons-chart>section:nth-child(2) .chart-row em{background:linear-gradient(90deg,#4d55b4,#9f67ff)}
+      .detail-footnote{display:block;color:#bba9cb;font:9px 'DM Mono',monospace;line-height:1.5}
+      @media(max-width:650px){.detail-spec-grid,.pros-cons-chart{grid-template-columns:1fr}.product-detail-modal{padding:25px!important}}
+    </style>
     </head>
   <body>
     <div class="topline"><span class="status-dot"></span> Smart recommendations for real budgets</div>
