@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/tech-help.js": {
+      "includeFiles": ["BRIEF.md", "NOTES.md"]
+    }
+  }
+}

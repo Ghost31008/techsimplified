@@ -9,8 +9,13 @@ const PORT = Number(process.env.PORT || 5500);
 const OPENAI_URL = process.env.OPENAI_URL || 'https://api.openai.com/v1/chat/completions';
 const MAX_BODY_SIZE = 16 * 1024;
 
+function projectFile(fileName) {
+  const workingDirectoryPath = path.join(process.cwd(), fileName);
+  return fs.existsSync(workingDirectoryPath) ? workingDirectoryPath : path.join(__dirname, fileName);
+}
+
 function readAiInstructions() {
-  const brief = fs.readFileSync(path.join(__dirname, 'BRIEF.md'), 'utf8');
+  const brief = fs.readFileSync(projectFile('BRIEF.md'), 'utf8');
   const match = brief.match(/## My AI[’']s instructions\s*([\s\S]*?)(?=\r?\n## |$)/i);
   if (!match) throw new Error('BRIEF.md is missing the My AI’s instructions section.');
   return match[1].trim();
@@ -18,7 +23,7 @@ function readAiInstructions() {
 
 function readModelFromNotes() {
   try {
-    const notes = fs.readFileSync(path.join(__dirname, 'NOTES.md'), 'utf8');
+    const notes = fs.readFileSync(projectFile('NOTES.md'), 'utf8');
     return notes.match(/(?:Available OpenAI model containing ["']luna["']|The model is)\s*:?\s*`([^`]+)`/i)?.[1] || 'gpt-5.6-luna';
   } catch {
     return 'gpt-5.6-luna';

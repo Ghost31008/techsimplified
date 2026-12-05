@@ -8,6 +8,17 @@
 
 The AI connects through the server-side `getKey()` function in `minddo-key.js`. The page receives only an answer or a safe error message. The model is `gpt-5.6-luna`.
 
+## Vercel
+
+Vercel uses the `/api/tech-help.js` Node function for the AI and serves the static page from the project root. The `vercel.json` file includes `BRIEF.md` and `NOTES.md` in that function so the AI instructions and model setting stay available online.
+
+In Vercel Project Settings → Environment Variables, add these two names for the environments you use:
+
+- `KEYGEN_URL`
+- `KEYGEN_TOKEN`
+
+No other Vercel setting is required. Do not upload `.env`; it is ignored by Git.
+
 ## MVP status
 
 1. Budget picks — Works. Enter a budget, choose a use case, and click “Show my smartest picks.”

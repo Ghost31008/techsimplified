@@ -22,7 +22,9 @@ function loadEnvFile(filePath = path.join(__dirname, '.env')) {
   }
 }
 
-loadEnvFile();
+// Local development may use .env. Vercel must use only its environment
+// variables, so do not read a file in the hosted function.
+if (!process.env.VERCEL) loadEnvFile();
 
 let cachedKey = null;
 let cachedExpiresAt = 0;
