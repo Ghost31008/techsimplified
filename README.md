@@ -14,7 +14,7 @@ TechSimplified is a beginner-friendly prototype for finding electronics that fit
 
 ## Run it
 
-Open `index.html` in a browser, or serve this folder with any local static server.
+Fill in `KEYGEN_URL` and `KEYGEN_TOKEN` in `.env`, then run `node server.js` and open `http://localhost:5500`. The server keeps the MindDo/OpenAI key off the page. Opening `index.html` directly still shows the catalog, but the AI helper needs the Node server running.
 
 ## Research note
 

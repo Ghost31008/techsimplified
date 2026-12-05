@@ -1,0 +1,34 @@
+# TechSimplified notes
+
+## How to run
+
+1. Fill in `KEYGEN_URL` and `KEYGEN_TOKEN` in `.env`.
+2. Run `node server.js`.
+3. Open `http://localhost:5500`.
+
+The AI connects through the server-side `getKey()` function in `minddo-key.js`. The page receives only an answer or a safe error message. The model is `gpt-5.6-luna`.
+
+## MVP status
+
+1. Budget picks — Works. Enter a budget, choose a use case, and click “Show my smartest picks.”
+2. Plain-language compare — Works. Select the ↔ button on two products, then open Compare mode.
+3. Type filters — Works. Use the type filter for PC, laptop, phone, monitor, mouse, or headset.
+4. Safe AI help — Works when the Node server is running and `.env` is filled. Ask a tech question in Tech Help; the button shows “Thinking…” while waiting.
+
+Saves on this computer only for now.
+
+## Maybe Later
+
+- The user can open a link to the seller to check the real price.
+- The user can mark what matters most, like battery or speed.
+- The user can see a cheaper option with similar performance.
+- The user can see the pros and cons of each pick.
+- The user can ask the AI what a spec like RAM means.
+- The user can ask follow-up questions about a picked device.
+- The user can save devices to a shortlist to compare later.
+- The user can see the date each price was last checked.
+
+## Next
+
+- Record a short demo showing the four MVP checks above.
+- Replace sample catalog data with verified current listings when the project is ready for live data.

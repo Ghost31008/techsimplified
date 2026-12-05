@@ -45,7 +45,10 @@ const baseProducts = [
   {id:'asus-gladius',category:'mouse',brand:'ASUS',name:'ROG Gladius III',price:79,oldPrice:null,details:['Wireless','19,000 DPI','Ergonomic'],gpu:'Wireless',ram:'19,000 DPI',screen:'Ergonomic',use:['light','moderate','hardcore'],score:91,tag:'Comfort pick',bestFor:'All-day control',image:imageSources.mouse,url:'https://www.bestbuy.com/product/asus-rog-gladius-iii-wireless-mouse-36k-dpi-6-buttons-2-4ghz-bluetooth-wired-wireless-black/JJG7VTQ9GQ/sku/11088391'},
   {id:'steelseries-rival',category:'mouse',brand:'SteelSeries',name:'Rival 3 Gen 2',price:39,oldPrice:null,details:['Wired','8,500 DPI','RGB zones'],gpu:'Wired',ram:'8,500 DPI',screen:'RGB zones',use:['light','moderate','hardcore'],score:93,tag:'Low-cost win',bestFor:'Fast everyday play',image:imageSources.mouse,url:'https://www.bestbuy.com/product/steelseries-rival-3-gen-2-wireless-optical-gaming-mouse-with-utlra-fast-clicks-wireless-black/J3GWPZ3CGS'},
   {id:'hyperx-cloud',category:'headset',brand:'HyperX',name:'Cloud III Headset',price:99,oldPrice:null,details:['Wired','Spatial audio','Detachable mic'],gpu:'Wired',ram:'Spatial audio',screen:'Detachable mic',use:['light','moderate','hardcore'],score:94,tag:'Clear chat',bestFor:'Gaming + voice chat',image:imageSources.headset,url:'https://www.bestbuy.com/product/item/JJGG7K862Z'},
-  {id:'asus-delta',category:'headset',brand:'ASUS',name:'ROG Delta S',price:119,oldPrice:null,details:['USB-C','Hi-res audio','AI mic'],gpu:'USB-C',ram:'Hi-res audio',screen:'AI mic',use:['moderate','hardcore'],score:88,tag:'Immersive',bestFor:'Competitive sound',image:imageSources.headset,url:'https://www.bestbuy.com/product/asus-rog-delta-s-wired-gaming-headset-for-pc-mac-switch-playstation-and-others-with-ai-noise-canceling-mic-black/6527039?skuId=6527039'}
+  {id:'asus-delta',category:'headset',brand:'ASUS',name:'ROG Delta S',price:119,oldPrice:null,details:['USB-C','Hi-res audio','AI mic'],gpu:'USB-C',ram:'Hi-res audio',screen:'AI mic',use:['moderate','hardcore'],score:88,tag:'Immersive',bestFor:'Competitive sound',image:imageSources.headset,url:'https://www.bestbuy.com/product/asus-rog-delta-s-wired-gaming-headset-for-pc-mac-switch-playstation-and-others-with-ai-noise-canceling-mic-black/6527039?skuId=6527039'},
+  {id:'sample-phone-basic',category:'phone',brand:'Demo',name:'Sample Phone A',price:299,oldPrice:null,details:['6GB RAM','128GB storage','All-day battery'],gpu:'Mobile graphics',ram:'6GB RAM',screen:'6.4” OLED',use:['light'],score:88,tag:'Budget sample',bestFor:'Calls, school, and everyday apps',image:'',url:'https://www.bestbuy.com/site/searchpage.jsp?st=budget+android+phone'},
+  {id:'sample-phone-camera',category:'phone',brand:'Demo',name:'Sample Phone B',price:599,oldPrice:null,details:['8GB RAM','256GB storage','Fast camera'],gpu:'Mobile graphics',ram:'8GB RAM',screen:'6.7” OLED 120Hz',use:['light','moderate'],score:90,tag:'Balanced sample',bestFor:'Photos, streaming, and daily use',image:'',url:'https://www.bestbuy.com/site/searchpage.jsp?st=midrange+android+phone'},
+  {id:'sample-phone-performance',category:'phone',brand:'Demo',name:'Sample Phone C',price:899,oldPrice:null,details:['12GB RAM','512GB storage','Fast processor'],gpu:'Mobile graphics',ram:'12GB RAM',screen:'6.8” OLED 144Hz',use:['moderate','hardcore'],score:92,tag:'Power sample',bestFor:'Gaming, creation, and multitasking',image:'',url:'https://www.bestbuy.com/site/searchpage.jsp?st=gaming+phone'}
 ];
 
 // Four additional models per category for every main brand. These are catalog
@@ -339,9 +342,10 @@ const useCopy = {
   moderate:'For gaming with some office work, look for a dedicated GPU, 16GB RAM, and a fast 144Hz+ display.',
   hardcore:'For serious gaming, put the biggest share of your budget into the GPU, then check cooling and the display.'
 };
-let state = {budget:1200,use:'light',brand:'all',category:'all',search:'',guard:true,compare:[]};
+let state = window.techSimplifiedStorage ? window.techSimplifiedStorage.loadState() : {budget:1200,use:'light',brand:'all',category:'all',search:'',guard:true,compare:[]};
 const $ = (selector) => document.querySelector(selector);
 const money = (num) => `$${num.toLocaleString('en-US')}`;
+const saveState = () => window.techSimplifiedStorage?.saveState(state);
 
 function renderProducts(){
   const grid = $('#productGrid');
@@ -373,20 +377,22 @@ function updateBudget(value, syncInput = true){
   const clean = Math.max(300, Math.min(7000, numericValue || 300));
   state.budget = clean;
   if(syncInput) $('#budgetInput').value = clean;
+  saveState();
   renderProducts();
 }
 
 function setUse(use){
   state.use = use;
+  saveState();
   document.querySelectorAll('.use-case').forEach(button => button.classList.toggle('selected', button.dataset.use === use));
   $('#quizInsight p').innerHTML = `<strong>Starting point:</strong> ${useCopy[use]}`;
   renderProducts();
 }
 
 function toggleCompare(id){
-  if(state.compare.includes(id)){ state.compare = state.compare.filter(item => item !== id); showToast('Removed from compare'); }
+  if(state.compare.includes(id)){ state.compare = state.compare.filter(item => item !== id); saveState(); showToast('Removed from compare'); }
   else if(state.compare.length >= 3){ showToast('Compare mode supports up to 3 picks'); return; }
-  else { state.compare.push(id); showToast(`${products.find(product=>product.id===id).name} added to compare`); }
+  else { state.compare.push(id); saveState(); showToast(`${products.find(product=>product.id===id).name} added to compare`); }
   renderProducts();
 }
 
@@ -410,12 +416,10 @@ function showCompare(){
   if(state.compare.length < 2){ showToast('Choose at least 2 picks with ↔ to compare'); return; }
   $('#modalTitle').textContent = 'Compare mode is ready.';
   const selected = products.filter(p => state.compare.includes(p.id));
-  $('#modalBody').innerHTML = `<div class="set-breakdown">${selected.map(p=>`<div class="set-line"><span><strong>${p.name}</strong><small>${p.category} · ${p.details.join(' · ')}</small></span><strong>${money(p.price)}</strong></div>`).join('')}</div><small style="color:#899598;font-size:9px">Compare the tradeoffs, then open the seller link on the product card to verify the live listing.</small>`;
+  $('#modalBody').innerHTML = `<div class="compare-grid">${selected.map(p=>`<article class="compare-column"><h4>${p.name}</h4><strong class="compare-price">${money(p.price)}</strong><dl><div><dt>Best for</dt><dd>${p.bestFor}</dd></div><div><dt>Simple specs</dt><dd>${p.details.join(' · ')}</dd></div><div><dt>Plain-English take</dt><dd>${p.tag}. Choose this when you want ${p.bestFor.toLowerCase()}.</dd></div></dl></article>`).join('')}</div><small style="color:#899598;font-size:9px">Compare the tradeoffs in plain words. Prices and availability can change, so verify the seller listing before buying.</small>`;
   $('#modalBackdrop').classList.remove('hidden');
 }
 
-const personalInfoPattern = /\b(name|address|home address|phone|phone number|email|e-mail|password|passcode|credit card|debit card|bank|social security|ssn|birthday|date of birth|exact location|where do you live)\b/i;
-const techHelpPattern = /\b(pc|computer|desktop|laptop|monitor|screen|keyboard|mouse|headset|earbuds|phone|tablet|wifi|wi-fi|internet|bluetooth|router|printer|gpu|graphics card|ram|memory|storage|ssd|hard drive|cpu|processor|charger|battery|cable|driver|windows|mac|android|ios|app|software|update|install|game|gaming|fps|budget|buy|purchase|spec|specs|setup|slow|lag|crash|error|connect|connection|display|audio|sound)\b/i;
 const gpuModelPattern = /\b(?:rtx\s*)?(4060|4070|4080|4090|5060|5070|5080|5090)\b/i;
 const gameNamePattern = /\b(?:cod|call of duty|warzone|war thunder)\b/i;
 const gameSourcePages = {
@@ -452,24 +456,6 @@ function getTechHelpSources(question){
   return sources;
 }
 
-function techHelpReply(question){
-  const text = question.toLowerCase();
-  const gpuModel = getGpuModel(question);
-  const game = getGameName(question);
-  if(personalInfoPattern.test(question)) return 'I’m only used for tech help, so I will not ask for or use personal information. Please leave out names, addresses, passwords, payment details, and account information. Ask me about a device, setup, troubleshooting, specs, or a budget instead.';
-  if(!techHelpPattern.test(question) && !gpuModel && !gameNamePattern.test(question)) return 'I’m only used for tech help. I can help with devices, setup, troubleshooting, specs, buying choices, and budgets, but I avoid off-topic questions. Try asking about a laptop, PC, monitor, headset, Wi-Fi, or another device.';
-  if(/password|passcode|login|account/.test(text)) return 'Never share a password or login code here. I can still explain safe reset steps: use the service’s official “Forgot password” page, verify the sender and address, and create a new unique password.';
-  if(/wifi|wi-fi|internet|router|connection/.test(text)) return 'For a slow or unreliable connection, restart the modem/router and your device, test another device, move closer to the router, and check whether an Ethernet cable improves it. If only one device is affected, update its network driver and forget/reconnect to the network.';
-  if(/slow|lag|freeze|freez|crash|stutter/.test(text)) return 'Start with a restart, then check Task Manager or Activity Monitor for an app using unusually high CPU or memory. Keep some storage free, install pending system and graphics updates, and check temperatures if the slowdown happens during gaming.';
-  if(/bluetooth|headset|earbuds|audio|sound|mic/.test(text)) return 'Put the accessory in pairing mode, charge it, turn Bluetooth off and on, then remove and re-pair it. For sound or mic problems, check the selected input/output device and test another app before reinstalling drivers.';
-  if(/monitor|screen|display|black screen|hdmi|displayport/.test(text)) return 'Check the cable and the monitor’s selected input first. Reconnect both ends, test another port or cable, and restart the device. For blurry or flickering output, confirm the recommended resolution and refresh rate, then update the graphics driver.';
-  if(gameNamePattern.test(text) && gpuModel) return `Yes—${gpuModel} is generally enough for ${game || 'that game'} at 1080p or 1440p with high settings. Your exact FPS also depends on the CPU, RAM, game settings, and whether you use ray tracing. Check the linked official requirements before buying.`;
-  if(gameNamePattern.test(text)) return 'For Call of Duty, start with a dedicated GPU, 16GB of RAM, and a fast SSD. An RTX 4060 or better is a sensible starting point; stronger cards help with higher resolution and refresh rates.';
-  if(/gpu|graphics card|ram|memory|ssd|storage|cpu|processor|spec|specs|1440p|4k/.test(text) || gpuModel) return `For a simple buying check, ${gpuModel || 'the GPU'} matters most for gaming, RAM helps multitasking, and an SSD improves loading and responsiveness. Use the budget field and Compare mode to check tradeoffs without overspending.`;
-  if(/budget|buy|purchase|setup|set/.test(text)) return 'Start with your maximum budget, choose what you do most, then use the category and brand filters. Set Builder can spread the budget across a computer, display, and accessories. Use Purchase only to open the seller listing and verify the live price.';
-  return 'I can help with that. Tell me the device category and the symptom or goal—such as setup, connection, performance, specs, or buying advice. You do not need to share any personal information.';
-}
-
 function appendTechHelpMessage(role, message, sources = []){
   const messages = $('#helpMessages');
   if(!messages) return;
@@ -498,27 +484,52 @@ function appendTechHelpMessage(role, message, sources = []){
   messages.scrollTop = messages.scrollHeight;
 }
 
-function askTechHelper(value){
+async function askTechHelper(value){
   const question = value.trim();
   if(!question) return;
   appendTechHelpMessage('user', question);
-  appendTechHelpMessage('assistant', techHelpReply(question), getTechHelpSources(question));
+  const endpoint = window.location.protocol === 'file:' ? 'http://localhost:5500/api/tech-help' : '/api/tech-help';
+  const submit = $('#techHelpSubmit');
+  if(submit){ submit.disabled = true; submit.textContent = 'Thinking…'; }
+  try {
+    const response = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})});
+    const payload = await response.json();
+    if(payload.error?.message) {
+      appendTechHelpMessage('assistant', payload.error.message, getTechHelpSources(question));
+      return;
+    }
+    if(!response.ok || !payload.answer) throw new Error('The AI server returned an incomplete answer.');
+    appendTechHelpMessage('assistant', payload.answer, getTechHelpSources(question));
+  } catch(error) {
+    appendTechHelpMessage('assistant', error.message || 'The AI server could not be reached. Start the Node server and try again.', getTechHelpSources(question));
+  } finally {
+    if(submit){ submit.disabled = false; submit.innerHTML = 'Ask <span>→</span>'; }
+  }
 }
 
 $('#budgetInput').addEventListener('change', e => updateBudget(e.target.value));
 $('#budgetInput').addEventListener('input', e => { if(e.target.value !== '') updateBudget(e.target.value, false); });
 $('#budgetInput').addEventListener('keydown', e => { if(e.key === 'Enter') { updateBudget(e.target.value); e.target.blur(); } });
 $('#useCaseList').addEventListener('click', e => { const button = e.target.closest('[data-use]'); if(button) setUse(button.dataset.use); });
-$('#categoryFilter').addEventListener('change', e => { state.category = e.target.value; renderProducts(); });
-$('#brandFilter').addEventListener('change', e => { state.brand = e.target.value; renderProducts(); });
-$('#searchInput').addEventListener('input', e => { state.search = e.target.value; renderProducts(); });
-$('#guardToggle').addEventListener('click', () => { state.guard = !state.guard; $('#guardToggle').classList.toggle('active', state.guard); renderProducts(); showToast(state.guard ? 'Budget guardrail on' : 'Showing all matching picks'); });
+$('#categoryFilter').addEventListener('change', e => { state.category = e.target.value; saveState(); renderProducts(); });
+$('#brandFilter').addEventListener('change', e => { state.brand = e.target.value; saveState(); renderProducts(); });
+$('#searchInput').addEventListener('input', e => { state.search = e.target.value; saveState(); renderProducts(); });
+$('#guardToggle').addEventListener('click', () => { state.guard = !state.guard; saveState(); $('#guardToggle').classList.toggle('active', state.guard); renderProducts(); showToast(state.guard ? 'Budget guardrail on' : 'Showing all matching picks'); });
 $('#generateBtn').addEventListener('click', () => { renderProducts(); $('#resultsTitle').textContent = `${state.use === 'hardcore' ? 'Power without the regret.' : state.use === 'moderate' ? 'More play, less compromise.' : 'Good tech, no guesswork.'}`; $('#productGrid').scrollIntoView({behavior:'smooth',block:'nearest'}); });
 document.querySelectorAll('.mode-card').forEach(card => card.addEventListener('click', () => { document.querySelectorAll('.mode-card').forEach(item => item.classList.remove('active')); card.classList.add('active'); if(card.dataset.mode === 'set') showSetBuilder(); if(card.dataset.mode === 'compare') showCompare(); }));
 $('#aboutBtn').addEventListener('click', () => { $('#modalTitle').textContent = 'Compare without the clutter.'; $('#modalBody').textContent = 'We’re building a research-first shopping assistant that makes the tradeoffs visible. Seller prices and stock change, so always verify the final listing before you buy.'; $('#modalBackdrop').classList.remove('hidden'); });
 $('#modalClose').addEventListener('click', () => $('#modalBackdrop').classList.add('hidden'));
 $('#modalDone').addEventListener('click', () => $('#modalBackdrop').classList.add('hidden'));
 $('#modalBackdrop').addEventListener('click', e => { if(e.target.id === 'modalBackdrop') $('#modalBackdrop').classList.add('hidden'); });
-$('#techHelpForm').addEventListener('submit', e => { e.preventDefault(); const input = $('#techHelpInput'); askTechHelper(input.value); input.value = ''; input.focus(); });
+$('#techHelpForm').addEventListener('submit', e => { e.preventDefault(); const input = $('#techHelpInput'); void askTechHelper(input.value); input.value = ''; input.focus(); });
 document.querySelectorAll('[data-help-prompt]').forEach(button => button.addEventListener('click', () => { const input = $('#techHelpInput'); input.value = button.dataset.helpPrompt; input.focus(); }));
-updateBudget(1200);
+
+state.compare = state.compare.filter(id => products.some(product => product.id === id));
+$('#budgetInput').value = state.budget;
+$('#searchInput').value = state.search;
+$('#categoryFilter').value = state.category;
+$('#brandFilter').value = state.brand;
+$('#guardToggle').classList.toggle('active', state.guard);
+document.querySelectorAll('.use-case').forEach(button => button.classList.toggle('selected', button.dataset.use === state.use));
+$('#quizInsight p').innerHTML = `<strong>Starting point:</strong> ${useCopy[state.use] || useCopy.light}`;
+renderProducts();
