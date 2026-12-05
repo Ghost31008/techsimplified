@@ -319,6 +319,7 @@ const referenceImages = {
   ]
 };
 const referencePositions = {pc:0,laptop:0,monitor:0,mouse:0,headset:0};
+const priceCheckedDate = 'December 4, 2026';
 products.forEach(product => {
   Object.assign(product, verifiedOverrides[product.id] || {});
   product.imageVerified = Boolean(verifiedImages[product.id]);
@@ -332,6 +333,7 @@ products.forEach(product => {
     product.fallbackImage = referencePool[(referencePosition + 2) % referencePool.length] || product.image;
   }
   product.url = verifiedUrls[product.id] || product.url;
+  product.lastChecked = priceCheckedDate;
 });
 
 const useCopy = {
@@ -339,10 +341,26 @@ const useCopy = {
   moderate:'For gaming with some office work, look for a dedicated GPU, 16GB RAM, and a fast 144Hz+ display.',
   hardcore:'For serious gaming, put the biggest share of your budget into the GPU, then check cooling and the display.'
 };
-let state = window.techSimplifiedStorage ? window.techSimplifiedStorage.loadState() : {budget:1200,use:'light',brand:'all',category:'all',search:'',guard:true,compare:[]};
+let state = window.techSimplifiedStorage ? window.techSimplifiedStorage.loadState() : {budget:1200,use:'light',brand:'all',category:'all',search:'',guard:true,compare:[],priorities:['speed'],saved:[],showSaved:false};
 const $ = (selector) => document.querySelector(selector);
 const money = (num) => `$${num.toLocaleString('en-US')}`;
 const saveState = () => window.techSimplifiedStorage?.saveState(state);
+const priorityLabels = {battery:'Battery life',speed:'Speed / performance',comfort:'Comfort / experience'};
+
+function priorityBonus(product){
+  const text = `${product.name} ${product.details.join(' ')} ${product.bestFor}`.toLowerCase();
+  return (state.priorities || []).reduce((bonus, priority) => {
+    if(priority === 'battery' && /battery|wireless|portable|laptop|hours/.test(text)) return bonus + 8;
+    if(priority === 'speed' && /rtx|hz|ssd|dpi|oled|fast|performance|gaming/.test(text)) return bonus + 8;
+    if(priority === 'comfort' && /ergonomic|quiet|oled|wireless|noise|eye|lightweight|comfort/.test(text)) return bonus + 8;
+    return bonus;
+  }, 0);
+}
+
+function prioritySummary(){
+  const labels = (state.priorities || []).map(priority => priorityLabels[priority]).filter(Boolean);
+  return labels.length ? ` <strong>Priority focus:</strong> ${labels.join(' + ')}.` : '';
+}
 
 function renderProducts(){
   const grid = $('#productGrid');
@@ -351,21 +369,25 @@ function renderProducts(){
     const fitsBudget = state.guard ? product.price <= state.budget : true;
     const browsingCatalog = state.category !== 'all' || state.brand !== 'all';
     const useMatches = browsingCatalog || product.use.includes(state.use);
-    return fitsBudget && useMatches && (state.category === 'all' || product.category === state.category) && (state.brand === 'all' || product.brand === state.brand) && searchText.includes(state.search.toLowerCase());
-  }).sort((a,b) => (b.score - a.score) || (a.price - b.price));
+    const savedMatches = !state.showSaved || (state.saved || []).includes(product.id);
+    return fitsBudget && useMatches && savedMatches && (state.category === 'all' || product.category === state.category) && (state.brand === 'all' || product.brand === state.brand) && searchText.includes(state.search.toLowerCase());
+  }).sort((a,b) => ((b.score + priorityBonus(b)) - (a.score + priorityBonus(a))) || (a.price - b.price));
   $('#resultCount').textContent = `${String(filtered.length).padStart(2,'0')} picks`;
   grid.innerHTML = filtered.map(productCard).join('');
   $('#emptyState').classList.toggle('hidden', filtered.length > 0);
   grid.classList.toggle('hidden', filtered.length === 0);
   document.querySelectorAll('[data-compare]').forEach(button => button.addEventListener('click', (event) => { event.stopPropagation(); toggleCompare(button.dataset.compare); }));
+  document.querySelectorAll('[data-save]').forEach(button => button.addEventListener('click', (event) => { event.stopPropagation(); toggleSaved(button.dataset.save); }));
   document.querySelectorAll('[data-product-id]').forEach(card => card.addEventListener('click', () => showProductDetails(card.dataset.productId)));
+  updateShortlistButton();
 }
 
 function productCard(product){
   const compared = state.compare.includes(product.id);
+  const saved = (state.saved || []).includes(product.id);
   const fallbackClass = `device ${product.brand.toLowerCase().replace(/[^a-z]/g,'')}`;
   const visual = product.image ? `<img class="product-image" src="${product.image}" data-fallback="${product.fallbackImage || ''}" alt="${product.imageSource || 'Product photo'} for ${product.name}" loading="eager" decoding="async" onload="this.classList.add('is-loaded')" onerror="if(this.dataset.fallback && this.dataset.tried !== '1'){this.dataset.tried='1';this.src=this.dataset.fallback}else{this.style.display='none';this.nextElementSibling.classList.add('show-fallback')}" /><div class="${fallbackClass}"></div>${product.imageSource ? `<span class="image-source-note">${product.imageSource}</span>` : ''}` : `<div class="product-image-placeholder"><span>${product.category}</span><small>Best Buy photo pending verification</small></div>`;
-  return `<article class="product-card ${compared ? 'selected-compare':''}" data-product-id="${product.id}" data-product="${product.name}"><div class="card-top"><span class="brand-pill">${product.brand} · ${product.category}</span><span class="match-pill">${product.score}% match</span></div><div class="product-actions"><button class="icon-button ${compared ? 'compare-active':''}" data-compare="${product.id}" aria-label="${compared?'Remove':'Add'} ${product.name} ${compared?'from':'to'} compare">↔</button></div><div class="product-visual">${visual}</div><h4>${product.name}</h4><div class="product-meta">${product.details.map(detail=>`<span>${detail}</span>`).join('')}</div><div class="product-bottom"><div class="product-price">${money(product.price)}<small>${product.oldPrice ? `was ${money(product.oldPrice)}` : 'estimated current price'}</small></div><a class="purchase-button" href="${product.url}" target="_blank" rel="noreferrer" title="Open seller listing for ${product.name}" onclick="event.stopPropagation()">Purchase <span>↗</span></a></div></article>`;
+  return `<article class="product-card ${compared ? 'selected-compare':''}" data-product-id="${product.id}" data-product="${product.name}"><div class="card-top"><span class="brand-pill">${product.brand} · ${product.category}</span><span class="match-pill">${product.score}% match</span></div><div class="product-actions"><button class="icon-button ${saved ? 'save-active':''}" data-save="${product.id}" aria-label="${saved?'Remove':'Save'} ${product.name} ${saved?'from':'to'} shortlist">${saved ? '★' : '☆'}</button><button class="icon-button ${compared ? 'compare-active':''}" data-compare="${product.id}" aria-label="${compared?'Remove':'Add'} ${product.name} ${compared?'from':'to'} compare">↔</button></div><div class="product-visual">${visual}</div><h4>${product.name}</h4><div class="product-meta">${product.details.map(detail=>`<span>${detail}</span>`).join('')}</div><div class="product-bottom"><div class="product-price">${money(product.price)}<small>${product.oldPrice ? `was ${money(product.oldPrice)}` : 'estimated current price'}</small><small class="price-checked">Checked ${product.lastChecked}</small></div><a class="purchase-button" href="${product.url}" target="_blank" rel="noreferrer" title="Check live seller price for ${product.name}" onclick="event.stopPropagation()">Check live price <span>↗</span></a></div></article>`;
 }
 
 function escapeText(value){
@@ -395,6 +417,12 @@ function getProductProsCons(product){
   return {pros,cons};
 }
 
+function getCheaperAlternative(product){
+  return products
+    .filter(candidate => candidate.id !== product.id && candidate.category === product.category && candidate.price < product.price && candidate.score >= product.score - 10)
+    .sort((a,b) => (b.score - a.score) || (a.price - b.price))[0] || null;
+}
+
 function showProductDetails(productId){
   const product = products.find(item => item.id === productId);
   if(!product) return;
@@ -402,7 +430,12 @@ function showProductDetails(productId){
   const modal = $('#modalBackdrop .modal');
   modal.classList.add('product-detail-modal');
   $('#modalTitle').textContent = product.name;
-  $('#modalBody').innerHTML = `<p class="product-detail-lede">${escapeText(product.bestFor)}. This is a simplified starting point, not a promise of exact FPS or final seller pricing.</p><div class="detail-spec-grid">${[['Category',product.category],['Price',money(product.price)],['Match',`${product.score}% for your current choices`],...product.details.map((detail,index)=>[`Spec ${index + 1}`,detail])].map(([label,value])=>`<div><span>${escapeText(label)}</span><strong>${escapeText(value)}</strong></div>`).join('')}</div><div class="pros-cons-chart"><section><h3><span class="chart-dot pro"></span>Pros</h3>${pros.map(item=>`<div class="chart-row"><div><span>${escapeText(item.label)}</span><b>${item.score}%</b></div><i><em style="width:${item.score}%"></em></i></div>`).join('')}</section><section><h3><span class="chart-dot con"></span>Cons / watch-outs</h3>${cons.map(item=>`<div class="chart-row"><div><span>${escapeText(item.label)}</span><b>${item.score}%</b></div><i><em style="width:${item.score}%"></em></i></div>`).join('')}</section></div><small class="detail-footnote">The bars show the strength of the point, not a lab benchmark. Check the live seller listing and exact configuration before buying.</small>`;
+  $('#modalBody').innerHTML = `<p class="product-detail-lede">${escapeText(product.bestFor)}. This is a simplified starting point, not a promise of exact FPS or final seller pricing.</p><div class="detail-spec-grid">${[['Category',product.category],['Price',money(product.price)],['Price checked',product.lastChecked],['Match',`${product.score}% for your current choices`],...product.details.map((detail,index)=>[`Spec ${index + 1}`,detail])].map(([label,value])=>`<div><span>${escapeText(label)}</span><strong>${escapeText(value)}</strong></div>`).join('')}</div><div class="pros-cons-chart"><section><h3><span class="chart-dot pro"></span>Pros</h3>${pros.map(item=>`<div class="chart-row"><div><span>${escapeText(item.label)}</span><b>${item.score}%</b></div><i><em style="width:${item.score}%"></em></i></div>`).join('')}</section><section><h3><span class="chart-dot con"></span>Cons / watch-outs</h3>${cons.map(item=>`<div class="chart-row"><div><span>${escapeText(item.label)}</span><b>${item.score}%</b></div><i><em style="width:${item.score}%"></em></i></div>`).join('')}</section></div><small class="detail-footnote">The bars show the strength of the point, not a lab benchmark. Check the live seller listing and exact configuration before buying.</small>`;
+  const cheaper = getCheaperAlternative(product);
+  $('#modalBody').insertAdjacentHTML('beforeend', `<div class="detail-actions"><a class="purchase-button" href="${product.url}" target="_blank" rel="noreferrer">Check live price <span>↗</span></a><button class="detail-action" id="askProductFollowup">Ask AI about this device</button><button class="detail-action" id="saveProductDetail">${(state.saved || []).includes(product.id) ? '★ Saved' : '☆ Save to shortlist'}</button></div>${cheaper ? `<div class="cheaper-option"><div><span>Cheaper similar option</span><strong>${escapeText(cheaper.name)} · ${money(cheaper.price)}</strong></div><button class="detail-action" id="cheaperAlternative">View option →</button></div>` : '<small class="detail-footnote">No lower-price close match was found in the current sample catalog.</small>'}`);
+  $('#askProductFollowup').addEventListener('click', () => { $('#modalBackdrop').classList.add('hidden'); const input = $('#techHelpInput'); input.value = `About ${product.name}: what should I know about ${product.details[0]}?`; document.querySelector('#tech-help').scrollIntoView({behavior:'smooth'}); input.focus(); });
+  $('#saveProductDetail').addEventListener('click', event => { toggleSaved(product.id); event.currentTarget.textContent = (state.saved || []).includes(product.id) ? '★ Saved' : '☆ Save to shortlist'; });
+  if(cheaper) $('#cheaperAlternative').addEventListener('click', () => showProductDetails(cheaper.id));
   $('#modalBackdrop').classList.remove('hidden');
 }
 
@@ -420,7 +453,7 @@ function setUse(use){
   state.use = use;
   saveState();
   document.querySelectorAll('.use-case').forEach(button => button.classList.toggle('selected', button.dataset.use === use));
-  $('#quizInsight p').innerHTML = `<strong>Starting point:</strong> ${useCopy[use]}`;
+  $('#quizInsight p').innerHTML = `<strong>Starting point:</strong> ${useCopy[use]}${prioritySummary()}`;
   renderProducts();
 }
 
@@ -428,6 +461,32 @@ function toggleCompare(id){
   if(state.compare.includes(id)){ state.compare = state.compare.filter(item => item !== id); saveState(); showToast('Removed from compare'); }
   else if(state.compare.length >= 3){ showToast('Compare mode supports up to 3 picks'); return; }
   else { state.compare.push(id); saveState(); showToast(`${products.find(product=>product.id===id).name} added to compare`); }
+  renderProducts();
+}
+
+function toggleSaved(id){
+  state.saved = state.saved || [];
+  if(state.saved.includes(id)){ state.saved = state.saved.filter(item => item !== id); showToast('Removed from shortlist'); }
+  else { state.saved.push(id); showToast('Saved to your shortlist'); }
+  saveState();
+  renderProducts();
+}
+
+function updateShortlistButton(){
+  const button = $('#shortlistToggle');
+  if(!button) return;
+  const count = (state.saved || []).length;
+  button.innerHTML = `${state.showSaved ? 'Show all picks' : 'Saved shortlist'} <span>${state.showSaved ? '×' : count}</span>`;
+  button.classList.toggle('active', state.showSaved);
+}
+
+function togglePriority(priority){
+  state.priorities = state.priorities || [];
+  if(state.priorities.includes(priority)) state.priorities = state.priorities.filter(item => item !== priority);
+  else state.priorities.push(priority);
+  saveState();
+  document.querySelectorAll('[data-priority]').forEach(button => button.classList.toggle('selected', state.priorities.includes(button.dataset.priority)));
+  $('#quizInsight p').innerHTML = `<strong>Starting point:</strong> ${useCopy[state.use]}${prioritySummary()}`;
   renderProducts();
 }
 
@@ -548,9 +607,11 @@ $('#budgetInput').addEventListener('change', e => updateBudget(e.target.value));
 $('#budgetInput').addEventListener('input', e => { if(e.target.value !== '') updateBudget(e.target.value, false); });
 $('#budgetInput').addEventListener('keydown', e => { if(e.key === 'Enter') { updateBudget(e.target.value); e.target.blur(); } });
 $('#useCaseList').addEventListener('click', e => { const button = e.target.closest('[data-use]'); if(button) setUse(button.dataset.use); });
+$('#priorityList').addEventListener('click', e => { const button = e.target.closest('[data-priority]'); if(button) togglePriority(button.dataset.priority); });
 $('#categoryFilter').addEventListener('change', e => { state.category = e.target.value; saveState(); renderProducts(); });
 $('#brandFilter').addEventListener('change', e => { state.brand = e.target.value; saveState(); renderProducts(); });
 $('#searchInput').addEventListener('input', e => { state.search = e.target.value; saveState(); renderProducts(); });
+$('#shortlistToggle').addEventListener('click', () => { state.showSaved = !state.showSaved; saveState(); renderProducts(); });
 $('#guardToggle').addEventListener('click', () => { state.guard = !state.guard; saveState(); $('#guardToggle').classList.toggle('active', state.guard); renderProducts(); showToast(state.guard ? 'Budget guardrail on' : 'Showing all matching picks'); });
 $('#generateBtn').addEventListener('click', () => { renderProducts(); $('#resultsTitle').textContent = `${state.use === 'hardcore' ? 'Power without the regret.' : state.use === 'moderate' ? 'More play, less compromise.' : 'Good tech, no guesswork.'}`; $('#productGrid').scrollIntoView({behavior:'smooth',block:'nearest'}); });
 document.querySelectorAll('.mode-card').forEach(card => card.addEventListener('click', () => { document.querySelectorAll('.mode-card').forEach(item => item.classList.remove('active')); card.classList.add('active'); if(card.dataset.mode === 'set') showSetBuilder(); if(card.dataset.mode === 'compare') showCompare(); }));
@@ -562,11 +623,15 @@ $('#techHelpForm').addEventListener('submit', e => { e.preventDefault(); const i
 document.querySelectorAll('[data-help-prompt]').forEach(button => button.addEventListener('click', () => { const input = $('#techHelpInput'); input.value = button.dataset.helpPrompt; input.focus(); }));
 
 state.compare = state.compare.filter(id => products.some(product => product.id === id));
+state.saved = (state.saved || []).filter(id => products.some(product => product.id === id));
+state.priorities = (state.priorities || []).filter(priority => priorityLabels[priority]);
 $('#budgetInput').value = state.budget;
 $('#searchInput').value = state.search;
 $('#categoryFilter').value = state.category;
 $('#brandFilter').value = state.brand;
 $('#guardToggle').classList.toggle('active', state.guard);
 document.querySelectorAll('.use-case').forEach(button => button.classList.toggle('selected', button.dataset.use === state.use));
-$('#quizInsight p').innerHTML = `<strong>Starting point:</strong> ${useCopy[state.use] || useCopy.light}`;
+document.querySelectorAll('[data-priority]').forEach(button => button.classList.toggle('selected', state.priorities.includes(button.dataset.priority)));
+$('#quizInsight p').innerHTML = `<strong>Starting point:</strong> ${useCopy[state.use] || useCopy.light}${prioritySummary()}`;
+updateShortlistButton();
 renderProducts();

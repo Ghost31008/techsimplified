@@ -28,6 +28,17 @@ No other Vercel setting is required. Do not upload `.env`; it is ignored by Git.
 
 Saves on this computer only for now.
 
+## Checklist status
+
+- Seller price link — Done. Product cards and details open the seller listing.
+- Priorities — Done. Users can mark battery life, speed, or comfort.
+- Cheaper similar option — Done. Product details show a lower-price close match when available.
+- Pros and cons — Done. Each product detail view has a pros/cons chart.
+- Spec questions — Done. Tech Help includes a “What does RAM mean?” prompt.
+- Device follow-ups — Done. Product details can start a device-specific AI question.
+- Saved shortlist — Done. Users can save products and view the saved shortlist.
+- Price-check date — Done. Cards and details show when the sample price was checked.
+
 ## Maybe Later
 
 - The user can open a link to the seller to check the real price.
