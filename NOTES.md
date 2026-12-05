@@ -23,7 +23,7 @@ No other Vercel setting is required. Do not upload `.env`; it is ignored by Git.
 
 1. Budget picks — Works. Enter a budget, choose a use case, and click “Show my smartest picks.”
 2. Plain-language compare — Works. Select the ↔ button on two products, then open Compare mode.
-3. Type filters — Works. Use the type filter for PC, laptop, phone, monitor, mouse, or headset.
+3. Type filters — Works. Use the type filter for PC, laptop, monitor, mouse, or headset.
 4. Safe AI help — Works when the Node server is running and `.env` is filled. Ask a tech question in Tech Help; the button shows “Thinking…” while waiting.
 
 Saves on this computer only for now.

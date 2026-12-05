@@ -15,10 +15,12 @@
   function cleanState(value) {
     const saved = value && typeof value === 'object' ? value : {};
     const budget = Number(saved.budget);
+    const categories = ['all', 'pc', 'laptop', 'monitor', 'mouse', 'headset'];
     return {
       ...defaults,
       ...saved,
       budget: Number.isFinite(budget) ? Math.max(300, Math.min(7000, budget)) : defaults.budget,
+      category: categories.includes(saved.category) ? saved.category : defaults.category,
       compare: Array.isArray(saved.compare) ? saved.compare.filter(item => typeof item === 'string').slice(0, 3) : []
     };
   }
