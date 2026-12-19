@@ -92,11 +92,27 @@
       .product-card .card-top{display:grid;grid-template-columns:1fr;gap:5px;align-items:start;min-height:38px;padding-right:72px}.product-card .match-pill{justify-self:start;width:max-content}.product-card .product-actions{top:11px;right:11px;display:flex;gap:5px}.product-card .product-visual{height:88px;flex-direction:column;gap:3px;margin:7px 0 9px}.product-card .image-source-note{position:static;left:auto;bottom:auto;transform:none;display:block;width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center;white-space:nowrap;font-size:7px;line-height:1.1}
       @media(max-width:650px){.detail-spec-grid,.pros-cons-chart{grid-template-columns:1fr}.product-detail-modal{padding:25px!important}}
     </style>
+    <style>
+      /* Keep animated backgrounds readable while giving the wordmark a subtle glitch edge. */
+      body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(5,3,18,.34)}
+      body>.topline,body>.site-header,body>main,body>.site-footer{position:relative;z-index:1}
+      body>.toast,body>.modal-backdrop{z-index:30}
+      .hero-lede,.heading-note,.trust-row p,.floating-note,.site-footer,.fine-print{color:#f1e6ff!important;text-shadow:0 1px 3px rgba(0,0,0,.72)}
+      .brand-word{position:relative;display:inline-block;font-family:'DM Mono',monospace;letter-spacing:-.09em;text-transform:uppercase;filter:drop-shadow(0 0 8px rgba(255,75,198,.2))}
+      .brand-word::before,.brand-word::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:.72}
+      .brand-word::before{color:#ff45bf;transform:translate(-1px,0);clip-path:inset(0 0 55% 0);animation:logoGlitchA 3.2s steps(1,end) infinite}
+      .brand-word::after{color:#69c9ff;transform:translate(1px,0);clip-path:inset(55% 0 0 0);animation:logoGlitchB 2.7s steps(1,end) infinite}
+      .brand-word>span{position:relative;z-index:1}
+      .brand-word .brand-light{color:#c9b9d7!important}
+      @keyframes logoGlitchA{0%,88%,100%{transform:translate(-1px,0);clip-path:inset(0 0 55% 0)}90%{transform:translate(-4px,-1px);clip-path:inset(18% 0 42% 0)}92%{transform:translate(2px,1px);clip-path:inset(48% 0 28% 0)}}
+      @keyframes logoGlitchB{0%,84%,100%{transform:translate(1px,0);clip-path:inset(55% 0 0 0)}86%{transform:translate(4px,1px);clip-path:inset(56% 0 17% 0)}89%{transform:translate(-2px,-1px);clip-path:inset(28% 0 52% 0)}}
+      @media(prefers-reduced-motion:reduce){.brand-word::before,.brand-word::after{animation:none}}
+    </style>
     </head>
   <body>
     <div class="topline"><span class="status-dot"></span> Smart recommendations for real budgets</div>
     <header class="site-header">
-      <a class="brand" href="#top" aria-label="TechSimplified home"><span class="brand-mark">TS</span><span>Tech<span class="brand-light">Simplified</span></span></a>
+      <a class="brand" href="#top" aria-label="TechSimplified home"><span class="brand-mark">TS</span><span class="brand-word" data-text="TechSimplified"><span>Tech<span class="brand-light">Simplified</span></span></span></a>
       <nav class="main-nav" aria-label="Primary navigation">
         <a href="#discover">Discover</a>
         <a href="#tech-help">Tech help</a>
@@ -168,7 +184,7 @@
       <section class="promise section-shell"><div class="promise-card"><div><p class="eyebrow">The TechSimplified promise</p><h2>You should understand<br />what you’re <em>buying.</em></h2></div><div class="promise-list"><p><span>01</span><strong>Budget first</strong><small>Your number is the starting line, not a suggestion.</small></p><p><span>02</span><strong>Plain English</strong><small>Specs become scenarios you can actually picture.</small></p><p><span>03</span><strong>No fake urgency</strong><small>We’ll show the tradeoffs, including when to wait.</small></p></div></div></section>
     </main>
 
-    <footer class="site-footer section-shell"><a class="brand" href="#top"><span class="brand-mark">TS</span><span>Tech<span class="brand-light">Simplified</span></span></a><p>Make smarter tech decisions.</p><span>© 2026 TechSimplified</span></footer>
+    <footer class="site-footer section-shell"><a class="brand" href="#top"><span class="brand-mark">TS</span><span class="brand-word" data-text="TechSimplified"><span>Tech<span class="brand-light">Simplified</span></span></span></a><p>Make smarter tech decisions.</p><span>© 2026 TechSimplified</span></footer>
     <div class="toast" id="toast" role="status"></div>
     <div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose">×</button><p class="eyebrow">TechSimplified</p><h2 id="modalTitle">Compare without the clutter.</h2><div id="modalBody">We’re building a research-first shopping assistant that makes the tradeoffs visible. Seller prices and stock change, so always verify the final listing before you buy.</div><button class="primary-button" id="modalDone">Got it <span>✓</span></button></div></div>
     <script src="storage.js?v=1"></script>
